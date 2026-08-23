@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LSP Connect</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Work+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#4cd6fb",
+                    "tertiary-container": "#007c95",
+                    "surface-bright": "#f9f9f9",
+                    "outline-variant": "#bfc7d1",
+                    "background": "#f9f9f9",
+                    "on-tertiary": "#ffffff",
+                    "primary-container": "#0077b6",
+                    "on-tertiary-fixed": "#001f27",
+                    "on-tertiary-container": "#ecf9ff",
+                    "surface": "#f9f9f9",
+                    "primary": "#005d90",
+                    "tertiary-fixed": "#b3ebff",
+                    "secondary-fixed-dim": "#ffb870",
+                    "inverse-primary": "#94ccff",
+                    "on-tertiary-fixed-variant": "#004e5f",
+                    "on-surface-variant": "#404850",
+                    "tertiary": "#006176",
+                    "on-primary": "#ffffff",
+                    "on-primary-fixed": "#001d32",
+                    "secondary-container": "#ff9800",
+                    "on-error-container": "#93000a",
+                    "on-primary-fixed-variant": "#004b74",
+                    "surface-variant": "#e2e2e2",
+                    "error-container": "#ffdad6",
+                    "error": "#ba1a1a",
+                    "on-primary-container": "#f3f7ff",
+                    "secondary": "#8b5000",
+                    "inverse-on-surface": "#f1f1f1",
+                    "on-secondary-container": "#653900",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container-high": "#e8e8e8",
+                    "on-secondary": "#ffffff",
+                    "surface-container": "#eeeeee",
+                    "primary-fixed-dim": "#94ccff",
+                    "surface-container-low": "#f3f3f3",
+                    "surface-tint": "#006399",
+                    "secondary-fixed": "#ffdcbe",
+                    "surface-container-highest": "#e2e2e2",
+                    "surface-dim": "#dadada",
+                    "on-error": "#ffffff",
+                    "inverse-surface": "#2f3131",
+                    "on-secondary-fixed-variant": "#693c00",
+                    "on-surface": "#1a1c1c",
+                    "primary-fixed": "#cde5ff",
+                    "on-background": "#1a1c1c",
+                    "outline": "#707881",
+                    "on-secondary-fixed": "#2c1600"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "base": "8px",
+                    "gutter": "24px",
+                    "sm": "12px",
+                    "container-max": "1280px",
+                    "lg": "48px",
+                    "md": "24px",
+                    "xs": "4px",
+                    "xl": "80px"
+            },
+            "fontFamily": {
+                    "label-md": ["Inter"],
+                    "headline-lg": ["Work Sans"],
+                    "headline-lg-mobile": ["Work Sans"],
+                    "body-sm": ["Inter"],
+                    "headline-md": ["Work Sans"],
+                    "display-lg": ["Work Sans"],
+                    "label-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "14px", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #f9f9f9;
+            color: #1a1c1c;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Work Sans', sans-serif; }
+        .service-card {
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+        @media (min-width: 1024px) {
+            .bento-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        .active-tab {
+            position: relative;
+        }
+        .active-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: #005d90;
+            border-radius: 9999px;
+        }
+        .booking-card {
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .booking-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        .glass-nav {
+            backdrop-filter: blur(8px);
+            background-color: rgba(249, 249, 249, 0.8);
+        }
+        .login-card {
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .login-card:hover {
+            box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        .tab-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+/* Unified single-page application layer */
+html { scroll-behavior: smooth; }
+body { margin: 0; }
+.app-page { display: none; }
+.app-page.active { display: block; }
+#page-login.active { min-height: calc(100vh - 64px); }
+#page-login.active main { min-height: calc(100vh - 64px); }
+.unified-header { z-index: 100; }
+.unified-nav a { text-decoration: none; }
+.nav-active { color: #005d90 !important; font-weight: 700; }
+.page-loading { opacity: .55; pointer-events: none; }
+
+/* Hide desktop nav completely - keep only bottom nav */
+.desktop-nav {
+    display: none !important;
+}
+
+/* No results styling */
+#no-results {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    text-align: center;
+    gap: 0.75rem;
+}
+#no-results.show {
+    display: flex;
+}
+#no-results .material-symbols-outlined {
+    font-size: 48px;
+    color: #707881;
+}
+
+/* Toast notification */
+.toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1c1c;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+.toast.show {
+    opacity: 1;
+}
+.toast.success { background: #0077b6; }
+.toast.error { background: #ba1a1a; }
+
+/* Modal overlay */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.modal-overlay.open {
+    display: flex;
+}
+.modal-content {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 480px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+    animation: modalIn 0.3s ease;
+}
+@keyframes modalIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Location badge - hidden on login page */
+.location-badge {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(0, 119, 182, 0.08);
+    border-radius: 9999px;
+    border: 1px solid rgba(0, 119, 182, 0.2);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.location-badge.visible {
+    display: flex;
+}
+.location-badge:hover {
+    background: rgba(0, 119, 182, 0.15);
+}
+.location-badge .material-symbols-outlined {
+    font-size: 20px;
+    color: #005d90;
+}
+
+/* Provider detail modal */
+.provider-detail-modal .modal-content {
+    max-width: 600px;
+}
+.provider-detail-modal .provider-photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #005d90;
+}
+
+/* Back navigation button */
+.back-nav {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: transparent;
+    border: none;
+    color: #005d90;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.back-nav:hover {
+    background: rgba(0, 93, 144, 0.08);
+    border-radius: 8px;
+}
+.back-nav.visible {
+    display: inline-flex;
+}
+
+/* Login page - full width layout fix */
+#page-login {
+    display: none;
+    min-height: calc(100vh - 64px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+#page-login.active {
+    display: flex;
+}
+#page-login .login-wrapper {
+    display: flex;
+    width: 100%;
+    max-width: 1200px;
+    min-height: 80vh;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+}
+#page-login .login-left {
+    flex: 1;
+    max-width: 480px;
+}
+#page-login .login-right {
+    flex: 1;
+    display: none;
+    height: 80vh;
+    border-radius: 24px;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+@media (min-width: 1024px) {
+    #page-login .login-right {
+        display: block;
+    }
+}
+#page-login .login-right .overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0, 93, 144, 0.3), rgba(0, 119, 182, 0.1));
+}
+
+/* Header - hide login text on login page */
+#nav-login {
+    display: none !important;
+}
+</style>
+</head>
+
+<body class="bg-background text-on-surface font-body-md min-h-screen">
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<!-- Booking Modal -->
+<div id="booking-modal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="font-headline-md text-headline-md">Book Service</h3>
+      <button onclick="closeModal()" class="p-2 hover:bg-surface-container-high rounded-full border-0 bg-transparent cursor-pointer">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form id="booking-form" onsubmit="handleBooking(event)">
+      <div class="space-y-4">
+        <div>
+          <label class="font-label-md text-label-md text-on-surface-variant">Service</label>
+          <select id="booking-service" class="w-full mt-1 p-3 border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+            <option value="Electrician">Electrician</option>
+            <option value="Plumber">Plumber</option>
+            <option value="Carpenter">Carpenter</option>
+            <option value="Cleaning">Cleaning</option>
+            <option value="AC Repair">AC Repair</option>
+            <option value="Painter">Painter</option>
+            <option value="Gardener">Gardener</option>
+            <option value="Mechanic">Mechanic</option>
+            <option value="Welder">Welder</option>
+            <option value="Tutor">Tutor</option>
+            <option value="Tailor">Tailor</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-label-md text-label-md text-on-surface-variant">Date</label>
+          <input type="date" id="booking-date" class="w-full mt-1 p-3 border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none" required>
+        </div>
+        <div>
+          <label class="font-label-md text-label-md text-on-surface-variant">Time (10:00 AM - 8:00 PM)</label>
+          <input type="time" id="booking-time" min="10:00" max="20:00" class="w-full mt-1 p-3 border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none" required>
+          <p class="text-xs text-on-surface-variant mt-1">Services available between 10:00 AM and 8:00 PM only</p>
+        </div>
+        <div>
+          <label class="font-label-md text-label-md text-on-surface-variant">Provider</label>
+          <select id="booking-provider" class="w-full mt-1 p-3 border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+            <option value="Rama">Rama</option>
+            <option value="Krishna">Krishna</option>
+            <option value="Raju">Raju</option>
+            <option value="Surya">Surya</option>
+            <option value="Lakshmi">Lakshmi</option>
+            <option value="Venkatesh">Venkatesh</option>
+            <option value="Srinivas">Srinivas</option>
+            <option value="Narayana">Narayana</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 bg-primary text-on-primary font-label-md text-label-md rounded-lg hover:bg-primary-container transition-colors active:scale-95">
+          Confirm Booking
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Provider Detail Modal -->
+<div id="provider-detail-modal" class="modal-overlay provider-detail-modal">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="font-headline-md text-headline-md" id="provider-detail-name">Provider Details</h3>
+      <button onclick="closeProviderDetail()" class="p-2 hover:bg-surface-container-high rounded-full border-0 bg-transparent cursor-pointer">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="flex flex-col items-center text-center">
+      <img id="provider-detail-photo" class="provider-photo" src="" alt="Provider">
+      <h4 id="provider-detail-fullname" class="font-headline-md text-headline-md mt-4">Name</h4>
+      <p id="provider-detail-category" class="text-on-surface-variant">Category</p>
+      <div class="flex items-center gap-2 mt-2 text-secondary-container">
+        <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+        <span id="provider-detail-rating" class="font-label-md text-label-md">4.8</span>
+        <span id="provider-detail-reviews" class="text-on-surface-variant font-label-sm text-label-sm">(124 reviews)</span>
+      </div>
+      <div class="grid grid-cols-2 gap-4 w-full mt-4 text-left">
+        <div>
+          <p class="text-xs text-on-surface-variant">Experience</p>
+          <p id="provider-detail-experience" class="font-label-md text-label-md">8 years</p>
+        </div>
+        <div>
+          <p class="text-xs text-on-surface-variant">Location</p>
+          <p id="provider-detail-location" class="font-label-md text-label-md">Vijayawada</p>
+        </div>
+        <div>
+          <p class="text-xs text-on-surface-variant">Price Range</p>
+          <p id="provider-detail-price" class="font-label-md text-label-md">₹500 - ₹1,500</p>
+        </div>
+        <div>
+          <p class="text-xs text-on-surface-variant">Status</p>
+          <p id="provider-detail-status" class="font-label-md text-label-md text-green-500">Available Now</p>
+        </div>
+      </div>
+      <div class="w-full mt-4">
+        <p class="text-xs text-on-surface-variant">About</p>
+        <p id="provider-detail-about" class="text-sm text-on-surface mt-1">Professional service provider with years of experience.</p>
+      </div>
+      <button onclick="bookFromProfile()" class="w-full mt-6 py-3 bg-primary text-on-primary font-label-md text-label-md rounded-lg hover:bg-primary-container transition-colors active:scale-95">
+        Book Now
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER - Only logo and location badge, no navigation -->
+<header class="unified-header w-full sticky top-0 bg-surface shadow-sm">
+  <div class="flex items-center justify-between px-4 md:px-6 w-full max-w-[1280px] mx-auto h-16">
+    <div class="flex items-center gap-3">
+      <button onclick="goBack()" class="back-nav" id="back-nav-btn">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back
+      </button>
+      <button onclick="showPage('home')" class="flex items-center gap-3 text-primary bg-transparent border-0 cursor-pointer">
+        <span class="material-symbols-outlined">location_on</span>
+        <span class="font-headline-md text-headline-md font-bold">LSP Connect</span>
+      </button>
+    </div>
+
+    <!-- Location Badge - only visible when logged in -->
+    <div class="location-badge" id="location-badge" onclick="changeLocation()">
+      <span class="material-symbols-outlined">location_on</span>
+      <span id="current-location" class="font-label-md text-label-md">Vijayawada</span>
+      <span class="material-symbols-outlined" style="font-size:16px;">expand_more</span>
+    </div>
+
+    <!-- Desktop Nav - Hidden completely -->
+    <nav class="desktop-nav hidden md:flex items-center gap-7" style="display:none !important;">
+    </nav>
+  </div>
+</header>
+
+<!-- LOGIN - First page (default) -->
+<section id="page-login" class="app-page active">
+  <div class="login-wrapper">
+    <div class="login-left">
+      <div class="flex flex-col gap-8">
+        <!-- Auth Selection Tabs -->
+        <div class="bg-surface-container-low p-1 rounded-xl flex items-center shadow-sm relative overflow-hidden">
+          <div class="absolute h-[calc(100%-8px)] w-[calc(50%-4px)] bg-surface-container-lowest rounded-lg shadow-sm tab-transition transform translate-x-0" id="tab-indicator"></div>
+          <button class="flex-1 py-3 text-center z-10 font-label-md text-label-md text-primary relative tab-transition" id="tab-user" onclick="switchLoginTab('user')">User Login</button>
+          <button class="flex-1 py-3 text-center z-10 font-label-md text-label-md text-on-surface-variant relative tab-transition" id="tab-provider" onclick="switchLoginTab('provider')">Provider Login</button>
+        </div>
+
+        <!-- Login Card -->
+        <div class="login-card bg-surface-container-lowest rounded-xl p-8 border border-outline-variant/30">
+          <div class="mb-8">
+            <h2 class="font-headline-md text-headline-md mb-2" id="login-title">Welcome Back</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Please enter your details to access your account.</p>
+          </div>
+          <form class="space-y-6" id="login-form" onsubmit="handleLogin(event)">
+            <div class="space-y-4">
+              <div class="flex flex-col gap-1.5">
+                <label class="font-label-md text-label-md text-on-surface-variant" for="identity">Email or Phone Number</label>
+                <div class="relative group">
+                  <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">mail</span>
+                  <input class="w-full pl-10 pr-4 py-3 bg-transparent border border-outline-variant rounded-lg font-body-md text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all outline-none" id="identity" name="identity" placeholder="name@example.com" type="text" required/>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between items-center">
+                  <label class="font-label-md text-label-md text-on-surface-variant" for="password">Password</label>
+                  <button type="button" onclick="forgotPassword()" class="font-label-sm text-label-sm text-primary hover:underline transition-all bg-transparent border-0 cursor-pointer">Forgot Password?</button>
+                </div>
+                <div class="relative group">
+                  <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">lock</span>
+                  <input class="w-full pl-10 pr-10 py-3 bg-transparent border border-outline-variant rounded-lg font-body-md text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all outline-none" id="password" name="password" placeholder="••••••••" type="password" required minlength="6"/>
+                  <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors bg-transparent border-0 cursor-pointer">
+                    <span class="material-symbols-outlined text-[20px]">visibility</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3.5 bg-primary-container text-on-primary-container font-label-md text-label-md rounded-lg hover:brightness-110 active:scale-[0.98] transition-all shadow-md">Login</button>
+            <div class="flex items-center gap-4 py-2">
+              <div class="h-[1px] flex-grow bg-outline-variant/30"></div>
+              <span class="font-label-sm text-label-sm text-on-surface-variant">or continue with</span>
+              <div class="h-[1px] flex-grow bg-outline-variant/30"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <button type="button" onclick="socialLogin('google')" class="flex items-center justify-center gap-2 py-2.5 border border-outline-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors active:scale-95">
+                <svg class="w-5 h-5" viewbox="0 0 24 24">
+                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"></path>
+                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+                </svg>
+                Google
+              </button>
+              <button type="button" onclick="socialLogin('facebook')" class="flex items-center justify-center gap-2 py-2.5 border border-outline-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors active:scale-95">
+                <svg class="w-5 h-5" fill="#1877F2" viewbox="0 0 24 24">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path>
+                </svg>
+                Facebook
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="text-center">
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Don't have an account? 
+            <button onclick="showSignUp()" class="text-primary font-label-md text-label-md hover:underline transition-all bg-transparent border-0 cursor-pointer">Sign Up</button>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Right Image -->
+    <div class="login-right" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBu8taTKy-zVI4TuvkyuvwFW1_Kz4pJoYnpta5kakkFO4i6wZC038WX09159hbVJiIvBCM6mhUxBY1kZ1xBh5ZZudOIb18eTM87g_eqcD4ssXXQmNCpVbMfXXS2voAE975Mep5ol7dxwVWAetyv5_wCjb2ocuPMydW-RwEjp9jGgE6BUKIBPCLeLSZO1cQyA8g9Ogvl_i6ufyN_-GJe-4ao9H9tNQXsINlgVwksbU5uf3trjWGVxASnCw');">
+      <div class="overlay"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOME - Protected page -->
+<section id="page-home" class="app-page">
+  <!-- Back navigation -->
+  <div class="w-full max-w-container-max mx-auto px-gutter pt-4">
+    <button onclick="goBack()" class="back-nav visible" style="display:inline-flex;">
+      <span class="material-symbols-outlined">arrow_back</span>
+      Back
+    </button>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-[500px] flex items-center overflow-hidden">
+    <div class="relative z-10 w-full max-w-container-max mx-auto px-gutter grid grid-cols-1 md:grid-cols-2 gap-md items-center py-xl">
+      <div class="flex flex-col gap-6">
+        <h2 class="font-display-lg text-display-lg text-primary leading-tight tracking-tight">
+          Local Service Provider Management System
+        </h2>
+        <p class="font-body-lg text-body-lg text-on-surface-variant max-w-md">
+          Book trusted local professionals anytime, anywhere. Experience seamless service discovery and scheduling.
+        </p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">
+          <span class="font-semibold">📍 Serving:</span> <span id="home-location">Vijayawada</span> and surrounding areas
+        </p>
+        <div class="flex gap-4">
+          <button onclick="openBookingModal()" class="bg-secondary-container text-on-primary font-label-md text-label-md px-8 py-4 rounded-lg shadow-md hover:shadow-lg hover:bg-secondary active:scale-95 transition-all">
+            Book a Service
+          </button>
+          <button onclick="showPage('providers')" class="border border-primary text-primary font-label-md text-label-md px-8 py-4 rounded-lg hover:bg-primary-container hover:text-white transition-all">
+            View Providers
+          </button>
+        </div>
+      </div>
+      <div class="hidden md:block">
+        <div class="relative w-full aspect-square rounded-3xl overflow-hidden shadow-2xl rotate-3 scale-95 hover:rotate-0 transition-transform duration-700">
+          <img class="w-full h-full object-cover" alt="Professional local technician" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChXiVkIlM9Ap4UlXViCd1juMZFvhwoItdg8SIge0VO1s8e6bfdBLvS_0P2ODuPsa2Xx6XgZGMgD7gem7Js7c0n8Y-HaPBctJqvWqkSAfgMDt3_i7I63gEuPcdrX-30nVqhGh6UPKEqQTc2h9P-pHTtm2G7sQOqSkiMAuA-BFzIjc4FbPwweVZexS3D9vY8jIDXN3rLOrrAsNqYDfp83Xwr96YVt8NGSdYnNxqNpgEnsb-Go53pusCloA"/>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Services -->
+  <section class="w-full max-w-container-max mx-auto px-gutter py-xl">
+    <div class="flex items-end justify-between mb-8">
+      <div>
+        <h3 class="font-headline-lg text-headline-lg text-on-surface">Top Services</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant">Fast booking for your everyday needs.</p>
+      </div>
+      <a class="text-primary font-label-md text-label-md hover:underline" href="#" onclick="showPage('services'); return false;">Explore all</a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-gutter">
+      <div class="col-span-2 md:col-span-2 group cursor-pointer relative overflow-hidden rounded-xl bg-surface-container-high h-64 shadow-sm hover:shadow-md transition-all" onclick="openBookingWithService('Electrician')">
+        <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Electrician" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAmkHDpBHy5hjRF7Nlz0q2KMjV9qfSKK_GRImAbTNMrzD_shQgb6D3_LG6NsoKOksnwgTb3ZCGyWV8fYELlz0PZaLtCOoPivv4-47pCvQeSqjc5yw8MLuZo7IeigHUQeWo5P5vb3ILO47A8XwBhKM05G3Brqvi3SfyEs-RDzXvVMflJupEtvmwm8C6GIc9iKbg3xVAah4pF4PSqmvEBW1QaCnc1_rk5jYV3TxPxnv4DHRwyBAajrS9_A"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 p-6">
+          <span class="inline-flex items-center gap-1 bg-primary/20 backdrop-blur-sm text-primary-fixed-dim px-2 py-1 rounded text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-green-500"></span> 24 AVAILABLE
+          </span>
+          <h4 class="text-white font-headline-md text-headline-md">Electrician</h4>
+          <p class="text-white/80 font-body-sm text-label-sm">Expert wiring &amp; repairs</p>
+        </div>
+      </div>
+      <div class="col-span-1 group cursor-pointer relative overflow-hidden rounded-xl bg-surface-container h-64 shadow-sm hover:shadow-md transition-all" onclick="openBookingWithService('Plumber')">
+        <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Plumber" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_DZM8_vVRUvQjQzdTS15Y9HaQAfFfxcpNkQtDvdpMndjTofTL2ptm_IYfMCxzu77aGUgjB7hXLPN3anjbpHixQvcF_-pAWdxOeF7LsZnPX4NFpyLDst06Q2RSZWSd-LxK7ODuLbGEz1r-cTSXD83475c_EkxC2U9TO24jZ1rPYFtI4gKaDnkHHbX2gpZbY3SPenlLUhH7MfAR2kFPFtNrwMEYKDq1cEoluDuSbmIISoBlh-5ganE6Yw"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 p-4">
+          <h4 class="text-white font-headline-md text-headline-md">Plumber</h4>
+          <p class="text-white/80 font-body-sm text-label-sm">Pipe fixes &amp; install</p>
+        </div>
+      </div>
+      <div class="col-span-1 group cursor-pointer relative overflow-hidden rounded-xl bg-surface-container h-64 shadow-sm hover:shadow-md transition-all" onclick="openBookingWithService('Cleaning')">
+        <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Cleaning" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZzMe_gR8lQwJrdvK4n7ALH1ymgLnD8u9x1rnfIR40ceZdg4Y6Lo0bAx7bS6R29KgF2FaEN-IJzO9QG45Olmqzo67wZRIX-ZAxlhPhlf0CiSc2WSAR2fRCr1276jv87AOh8nmYVMfNOBv8dymzl6XCgywqrMHA5h_9fQS1c-ZP_rV_Dm0zqWBpI2EuE5MZT-DOPBqSc06aWdXiYeNXFmEbB_8dMrX90WBxCPjf0tnj74jzArS7SVPd9g"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 p-4">
+          <h4 class="text-white font-headline-md text-headline-md">Cleaning</h4>
+          <p class="text-white/80 font-body-sm text-label-sm">Deep home sanitization</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Us -->
+  <section class="bg-surface-container-low py-xl">
+    <div class="w-full max-w-container-max mx-auto px-gutter grid grid-cols-1 md:grid-cols-2 gap-xl items-center">
+      <div class="order-2 md:order-1 relative h-[400px] rounded-2xl overflow-hidden shadow-xl">
+        <img class="w-full h-full object-cover" alt="Service professionals" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCl-Tp69yZsjQcgmSyk_H0WKV4iAH5tNrsXNXua3xO1eUdN6pOum7zVBONwyvbrLnEmOGvVsDmcK51kAlRiR3l1zWB-mN6RYZ9RpqhHoSGMTJm3ol4NKIbTZvCHeXmtuzNgFIVIDXQjbZsOR3OFfCx-ArW0vE17_VGEwYUWdZT7R8GGtfmQezSz4kb4HZHP9ImBgvpetrqTgkBX3oMyYwdcMMY5SXmazkPLmEMC4Yjz22zcyz5rp74DJg"/>
+      </div>
+      <div class="order-1 md:order-2 flex flex-col gap-6">
+        <span class="text-primary font-label-md text-label-md tracking-widest uppercase">Our Mission</span>
+        <h3 class="font-headline-lg text-headline-lg text-on-surface">About Us</h3>
+        <p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+          At LSP Connect, we bridge the gap between skilled local professionals and homeowners seeking reliable help. Every provider on our platform undergoes a rigorous multi-step verification process, ensuring that trust is the foundation of every service booked.
+        </p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">
+          <span class="font-semibold">⏰ Booking Hours:</span> 24/7 booking available | Services delivered 10:00 AM - 8:00 PM
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Us -->
+  <section class="w-full max-w-container-max mx-auto px-gutter py-xl">
+    <div class="glass-card rounded-3xl p-8 md:p-12 shadow-sm border border-outline-variant flex flex-col md:flex-row gap-gutter overflow-hidden relative">
+      <div class="flex-1 z-10">
+        <h3 class="font-headline-lg text-headline-lg text-on-surface mb-4">Contact Us</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant mb-8 max-w-md">Our support team is available 24/7 to assist you with your bookings and inquiries.</p>
+        <div class="space-y-6">
+          <div class="flex items-start gap-4">
+            <div class="p-3 rounded-full bg-primary-container/10 text-primary">
+              <span class="material-symbols-outlined" data-icon="mail">mail</span>
+            </div>
+            <div>
+              <h5 class="font-label-md text-label-md text-on-surface">Support Email</h5>
+              <p class="text-on-surface-variant">support@lspconnect.com</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="p-3 rounded-full bg-primary-container/10 text-primary">
+              <span class="material-symbols-outlined" data-icon="call">call</span>
+            </div>
+            <div>
+              <h5 class="font-label-md text-label-md text-on-surface">Phone Support</h5>
+              <p class="text-on-surface-variant">+91 6304513460</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="p-3 rounded-full bg-primary-container/10 text-primary">
+              <span class="material-symbols-outlined" data-icon="location_on">location_on</span>
+            </div>
+            <div>
+              <h5 class="font-label-md text-label-md text-on-surface">Headquarters</h5>
+              <p class="text-on-surface-variant">Benz Circle, Vijayawada, Andhra Pradesh, India</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex-1 h-[300px] md:h-auto min-h-[300px] rounded-2xl overflow-hidden shadow-inner bg-surface-variant z-10 border border-outline-variant">
+        <div class="w-full h-full grayscale hover:grayscale-0 transition-all duration-700 cursor-pointer" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDeOdj_I6VVtXIECiYcIAwEZNgQdFIHA3LWa-ILZBLNy4gEE8qSA0sE9Vc6KlgG5iziig6jnRbb0xsRyIAiozS5PLsu6pX6F1M4guY0GiVNrtm-qX5FFoHebdQDOLXebMVjSPvuxdvLngVYcIxOQQR3U_232ApymBG43x-ofqG5-EhFAdLMxXVTcJkXRzOgbHMeG5ha64spw7cteEWwGH4R0ii-h8gKeINDFiX8-jc2o-gkfYIAaDsJKg')"></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- SERVICES - Protected page -->
+<section id="page-services" class="app-page">
+  <div class="w-full max-w-container-max mx-auto px-gutter pt-4">
+    <button onclick="goBack()" class="back-nav visible" style="display:inline-flex;">
+      <span class="material-symbols-outlined">arrow_back</span>
+      Back
+    </button>
+  </div>
+
+  <section class="mb-10 text-center md:text-left px-gutter">
+    <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">Find Local Services</h1>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-8">Trusted professionals for every household and business task.</p>
+    <div class="relative max-w-2xl mx-auto md:mx-0">
+      <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+        <span class="material-symbols-outlined text-outline">search</span>
+      </div>
+      <input class="w-full pl-12 pr-4 py-4 rounded-xl border border-outline-variant bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none font-body-md text-body-md" id="service-search" placeholder="Search for Electrician, Plumber, etc..." type="text"/>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-gutter" id="services-container">
+    <!-- All services -->
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Electrician" onclick="showProvidersForService('Electrician')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Electrician</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Certified pros for wiring, repairs, and appliance installations.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <!-- Add all other services here (same pattern) - abbreviated for space -->
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Plumber" onclick="showProvidersForService('Plumber')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Plumber</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Fix leaks, blockages, and install high-quality fixtures.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Carpenter" onclick="showProvidersForService('Carpenter')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">carpenter</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Carpenter</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Custom furniture, repairs, and woodwork.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Cleaning" onclick="showProvidersForService('Cleaning')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">cleaning_services</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Cleaning</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Deep cleaning, sanitation, and housekeeping.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="AC Repair" onclick="showProvidersForService('AC Repair')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">ac_unit</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">AC Repair</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">AC maintenance, gas filling, and repairs.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Painter" onclick="showProvidersForService('Painter')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">format_paint</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Painter</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Interior and exterior painting.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Gardener" onclick="showProvidersForService('Gardener')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">potted_plant</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Gardener</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Lawn mowing, plant care, and landscaping.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Mechanic" onclick="showProvidersForService('Mechanic')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">home_repair_service</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Mechanic</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Vehicle servicing and repairs.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Welder" onclick="showProvidersForService('Welder')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">hardware</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Welder</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Metal fabrication and repairs.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Tutor" onclick="showProvidersForService('Tutor')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Tutor</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Private lessons and skill development.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+    <div class="service-card bg-surface-container-low rounded-xl p-6 border border-outline-variant/30 flex flex-col gap-4 cursor-pointer" data-category="Tailor" onclick="showProvidersForService('Tailor')">
+      <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">content_cut</span>
+      </div>
+      <div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Tailor</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Stitching, alterations, and custom garments.</p>
+      </div>
+      <div class="mt-auto pt-2">
+        <span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary">
+          Browse Specialists <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div id="no-results" class="px-gutter">
+    <span class="material-symbols-outlined">search_off</span>
+    <h4 class="font-headline-md text-headline-md text-on-surface">No services found</h4>
+    <p class="text-on-surface-variant">Try adjusting your search terms</p>
+  </div>
+</section>
+
+<!-- PROVIDERS - Protected page -->
+<section id="page-providers" class="app-page">
+  <div class="w-full max-w-container-max mx-auto px-gutter pt-4">
+    <button onclick="goBack()" class="back-nav visible" style="display:inline-flex;">
+      <span class="material-symbols-outlined">arrow_back</span>
+      Back
+    </button>
+  </div>
+
+  <div class="px-gutter">
+    <div class="mb-8">
+      <div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-2">
+        <span>Services</span>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="text-primary font-semibold" id="provider-category-title">All Providers</span>
+      </div>
+      <h2 class="font-headline-lg text-headline-lg text-on-surface" id="provider-page-title">Top Rated Professionals</h2>
+      <p class="text-on-surface-variant font-body-md text-body-md mt-1">Verified professionals ready for your home projects in <span id="provider-location-display">Vijayawada</span>.</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap gap-4 mb-10 items-center justify-between">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="applyFilter('rating')" class="flex items-center gap-2 px-4 py-2 rounded-full border border-outline-variant bg-surface-container-low hover:bg-surface-container transition-colors font-label-md text-label-md" id="filter-rating">
+          <span class="material-symbols-outlined text-[20px]">star</span>
+          Rating: 4.5+
+        </button>
+        <button onclick="applyFilter('price')" class="flex items-center gap-2 px-4 py-2 rounded-full border border-outline-variant bg-surface-container-low hover:bg-surface-container transition-colors font-label-md text-label-md" id="filter-price">
+          <span class="material-symbols-outlined text-[20px]">payments</span>
+          Price Range
+        </button>
+        <button onclick="applyFilter('distance')" class="flex items-center gap-2 px-4 py-2 rounded-full border border-outline-variant bg-surface-container-low hover:bg-surface-container transition-colors font-label-md text-label-md" id="filter-distance">
+          <span class="material-symbols-outlined text-[20px]">distance</span>
+          Within 10 miles
+        </button>
+        <button onclick="clearFilters()" class="flex items-center gap-2 px-4 py-2 rounded-full border border-outline-variant bg-surface-container-low hover:bg-surface-container transition-colors font-label-md text-label-md text-primary">
+          <span class="material-symbols-outlined text-[20px]">clear</span>
+          Clear Filters
+        </button>
+      </div>
+      <div class="text-on-surface-variant font-label-md text-label-md">
+        <span class="font-bold text-on-surface" id="provider-count">0</span> providers found
+      </div>
+    </div>
+
+    <!-- Providers Grid -->
+    <div class="bento-grid" id="providers-grid"></div>
+  </div>
+</section>
+
+<!-- BOOKINGS - Protected page -->
+<section id="page-bookings" class="app-page">
+  <div class="w-full max-w-container-max mx-auto px-gutter pt-4">
+    <button onclick="goBack()" class="back-nav visible" style="display:inline-flex;">
+      <span class="material-symbols-outlined">arrow_back</span>
+      Back
+    </button>
+  </div>
+
+  <div class="px-gutter">
+    <div class="mb-8">
+      <h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-6">Your Bookings</h2>
+      <div class="flex border-b border-outline-variant overflow-x-auto no-scrollbar">
+        <button class="active-tab px-6 py-3 font-label-md text-label-md text-primary whitespace-nowrap transition-colors" id="tab-upcoming" onclick="switchTab('upcoming')">Upcoming</button>
+        <button class="px-6 py-3 font-label-md text-label-md text-on-surface-variant whitespace-nowrap transition-colors hover:text-primary" id="tab-completed" onclick="switchTab('completed')">Completed</button>
+        <button class="px-6 py-3 font-label-md text-label-md text-on-surface-variant whitespace-nowrap transition-colors hover:text-primary" id="tab-cancelled" onclick="switchTab('cancelled')">Cancelled</button>
+      </div>
+    </div>
+
+    <div class="space-y-6" id="bookings-container">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="upcoming-view">
+        <div class="booking-card bg-surface-container-lowest rounded-xl overflow-hidden flex flex-col" id="booking-item-1">
+          <div class="p-5 flex-1">
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-2 px-3 py-1 bg-primary-container/10 text-primary rounded-full">
+                <span class="w-2 h-2 rounded-full bg-[#4caf50]"></span>
+                <span class="font-label-sm text-label-sm">Confirmed</span>
+              </div>
+              <span class="font-label-md text-label-md text-secondary-container font-bold">₹85.00</span>
+            </div>
+            <h3 class="font-headline-md text-headline-md mb-1">Residential Electrician</h3>
+            <p class="font-body-md text-on-surface-variant mb-4">Pro: Krishna</p>
+            <div class="space-y-2 border-t border-surface-variant pt-4">
+              <div class="flex items-center gap-3 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[20px]">calendar_today</span>
+                <span class="font-body-sm text-body-sm">Tuesday, Oct 24, 2023</span>
+              </div>
+              <div class="flex items-center gap-3 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[20px]">schedule</span>
+                <span class="font-body-sm text-body-sm">10:00 AM - 12:00 PM</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-surface-container-low p-4 flex gap-3">
+            <button onclick="viewBookingDetails('booking-item-1')" class="flex-1 py-2 bg-primary-container text-on-primary-container font-label-md text-label-md rounded-lg active:scale-95 transition-transform shadow-sm">View Details</button>
+            <button onclick="cancelBooking('booking-item-1')" class="p-2 border border-outline text-on-surface-variant rounded-lg active:scale-95 transition-transform">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="booking-card bg-surface-container-lowest rounded-xl overflow-hidden flex flex-col" id="booking-item-2">
+          <div class="p-5 flex-1">
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-2 px-3 py-1 bg-secondary-container/10 text-secondary rounded-full">
+                <span class="w-2 h-2 rounded-full bg-[#ff9800]"></span>
+                <span class="font-label-sm text-label-sm">In Progress</span>
+              </div>
+              <span class="font-label-md text-label-md text-secondary-container font-bold">₹120.00</span>
+            </div>
+            <h3 class="font-headline-md text-headline-md mb-1">Emergency Plumber</h3>
+            <p class="font-body-md text-on-surface-variant mb-4">Pro: Raju</p>
+            <div class="space-y-2 border-t border-surface-variant pt-4">
+              <div class="flex items-center gap-3 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[20px]">calendar_today</span>
+                <span class="font-body-sm text-body-sm">Today, Oct 22, 2023</span>
+              </div>
+              <div class="flex items-center gap-3 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[20px]">schedule</span>
+                <span class="font-body-sm text-body-sm">Started at 2:00 PM</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-surface-container-low p-4 flex gap-3">
+            <button onclick="viewBookingDetails('booking-item-2')" class="flex-1 py-2 bg-primary-container text-on-primary-container font-label-md text-label-md rounded-lg active:scale-95 transition-transform shadow-sm">View Details</button>
+            <button onclick="cancelBooking('booking-item-2')" class="p-2 border border-outline text-on-surface-variant rounded-lg active:scale-95 transition-transform">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hidden flex flex-col items-center justify-center py-20 text-center px-6" id="empty-view">
+        <h3 class="font-headline-md text-headline-md text-on-surface mb-2">No bookings found</h3>
+        <p class="font-body-md text-on-surface-variant max-w-md mx-auto mb-8">
+          It looks like you haven't scheduled any services yet. Discover top-rated professionals in your area to get started.
+        </p>
+        <button onclick="showPage('services')" class="px-8 py-3 bg-primary text-on-primary font-label-md text-label-md rounded-full shadow-lg hover:shadow-xl transition-shadow active:scale-95 duration-100">
+          Explore Services
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bottom Navigation - ONLY navigation (visible after login) -->
+<nav class="unified-nav fixed bottom-0 left-0 w-full z-[90] flex justify-around items-center px-2 py-2 bg-surface-container border-t border-outline-variant" id="bottom-nav">
+  <a href="#home" data-page="home" onclick="showPage('home'); return false;" class="flex flex-col items-center justify-center text-on-surface-variant p-2 rounded-xl">
+    <span class="material-symbols-outlined">home</span>
+    <span class="font-label-sm text-label-sm">Home</span>
+  </a>
+  <a href="#services" data-page="services" onclick="showPage('services'); return false;" class="flex flex-col items-center justify-center text-on-surface-variant p-2 rounded-xl">
+    <span class="material-symbols-outlined">build_circle</span>
+    <span class="font-label-sm text-label-sm">Services</span>
+  </a>
+  <a href="#providers" data-page="providers" onclick="showPage('providers'); return false;" class="flex flex-col items-center justify-center text-on-surface-variant p-2 rounded-xl">
+    <span class="material-symbols-outlined">groups</span>
+    <span class="font-label-sm text-label-sm">Providers</span>
+  </a>
+  <a href="#bookings" data-page="bookings" onclick="showPage('bookings'); return false;" class="flex flex-col items-center justify-center text-on-surface-variant p-2 rounded-xl">
+    <span class="material-symbols-outlined">event_available</span>
+    <span class="font-label-sm text-label-sm">Bookings</span>
+  </a>
+  <a href="#login" data-page="login" onclick="handleLogout(); return false;" class="flex flex-col items-center justify-center text-on-surface-variant p-2 rounded-xl">
+    <span class="material-symbols-outlined">logout</span>
+    <span class="font-label-sm text-label-sm">Logout</span>
+  </a>
+</nav>
+
+<script>
+// ============================================================
+// DATA - All providers with Indian names - Prices in ₹
+// ============================================================
+const allProviders = [
+    // Electricians
+    { id: 1, name: 'Rama', category: 'Electrician', rating: 4.8, reviews: 124, experience: '8 years', location: 'Vijayawada', price: '₹500 - ₹1,200', status: 'Available Now', about: 'Expert electrician specializing in residential wiring, appliance installation, and safety inspections.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC9fHyGsWXBWw6lTYBkZ7VR9jgGmlJmRkhfqByQ7FlzzKnLbl5kFgugZ-V_b49Zhbt9iF9uLpPCjzrvdrj9bwZwvnZ8G2w_L1-xQBcTCutnRblcucxZ7Luj9I1OxCuVaNxcPBwlkU7qoQYa-5EjkY1BvC0nzqF2gF-_hykvgKPPSeeq6RH1ZSqWf1rHH2KecrDcBdBmju25WP0E1bswTIwYfOpEZdGAC8xl9y7GENSDcZc-JIkOBpg2vg', distance: 5, priceLevel: 'medium' },
+    { id: 2, name: 'Lakshmi', category: 'Electrician', rating: 4.9, reviews: 89, experience: '5 years', location: 'Vijayawada', price: '₹600 - ₹1,500', status: 'Available Now', about: 'Master electrician with expertise in smart home installations and energy-efficient solutions.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBa3UaGEUUidQ8LlnyT_JCZKkl_qZHsewfcK2lAqWs_5_kODDKIOQTO8m3AVHNFtfDprQV2rbHj681UScyEle-_hYA8gxwRfFe-01UEzS_27mQkZp66cH330Zry_9HQ1ACeDeoneXN4xybItywxVj1GJ1khmVIDMh0b8DWMqJKtV-kKJKFYJ_E_gIujzE7npm8YiX4y4dDCV6g9IlPqRnzhSVAkzw_ozyXfKMiUHE5mxVYmdNpDvr3yDQ', distance: 3, priceLevel: 'high' },
+    { id: 3, name: 'Surya', category: 'Electrician', rating: 4.7, reviews: 210, experience: '12 years', location: 'Guntur', price: '₹400 - ₹1,000', status: 'Busy (Next: 2h)', about: 'Experienced electrician providing 24/7 emergency services and complete electrical solutions.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBNXAiUGlQ8tsKInPXjjEMJntC5apSfPsTaRsmgLotQaUvQ_8RGKn0VCxdxDWN56AD5eKOJh2lqjtX-3wDrK3tBVXD4ogICfc24X3YYICx5jPQDArgdR3dA3fu8K-uLzSl3Zof-4ESwKkbRF8jTgqWx2e-8zuzWbuAXsAgXAsmiHO7ipfP7IXxyU6iFNFw_B_VEL_BRU3gILd4GeITfAqHVJcWI8S4pJ6U7lU0-cERucGOuhJLVLlO5mA', distance: 8, priceLevel: 'low' },
+    // Plumbers
+    { id: 4, name: 'Krishna', category: 'Plumber', rating: 4.9, reviews: 156, experience: '10 years', location: 'Vijayawada', price: '₹500 - ₹1,300', status: 'Available Now', about: 'Expert plumber handling pipe repairs, fixture installations, and complete bathroom renovations.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC_DZM8_vVRUvQjQzdTS15Y9HaQAfFfxcpNkQtDvdpMndjTofTL2ptm_IYfMCxzu77aGUgjB7hXLPN3anjbpHixQvcF_-pAWdxOeF7LsZnPX4NFpyLDst06Q2RSZWSd-LxK7ODuLbGEz1r-cTSXD83475c_EkxC2U9TO24jZ1rPYFtI4gKaDnkHHbX2gpZbY3SPenlLUhH7MfAR2kFPFtNrwMEYKDq1cEoluDuSbmIISoBlh-5ganE6Yw', distance: 4, priceLevel: 'medium' },
+    { id: 5, name: 'Raju', category: 'Plumber', rating: 4.6, reviews: 98, experience: '6 years', location: 'Vijayawada', price: '₹400 - ₹1,100', status: 'Available Now', about: 'Reliable plumber specializing in emergency repairs, pipe replacements, and water heater services.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDAmkHDpBHy5hjRF7Nlz0q2KMjV9qfSKK_GRImAbTNMrzD_shQgb6D3_LG6NsoKOksnwgTb3ZCGyWV8fYELlz0PZaLtCOoPivv4-47pCvQeSqjc5yw8MLuZo7IeigHUQeWo5P5vb3ILO47A8XwBhKM05G3Brqvi3SfyEs-RDzXvVMflJupEtvmwm8C6GIc9iKbg3xVAah4pF4PSqmvEBW1QaCnc1_rk5jYV3TxPxnv4DHRwyBAajrS9_A', distance: 6, priceLevel: 'low' },
+    // Carpenters
+    { id: 6, name: 'Venkatesh', category: 'Carpenter', rating: 4.8, reviews: 112, experience: '15 years', location: 'Vijayawada', price: '₹600 - ₹1,800', status: 'Available Now', about: 'Master carpenter specializing in custom furniture, kitchen cabinets, and fine woodworking.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCl-Tp69yZsjQcgmSyk_H0WKV4iAH5tNrsXNXua3xO1eUdN6pOum7zVBONwyvbrLnEmOGvVsDmcK51kAlRiR3l1zWB-mN6RYZ9RpqhHoSGMTJm3ol4NKIbTZvCHeXmtuzNgFIVIDXQjbZsOR3OFfCx-ArW0vE17_VGEwYUWdZT7R8GGtfmQezSz4kb4HZHP9ImBgvpetrqTgkBX3oMyYwdcMMY5SXmazkPLmEMC4Yjz22zcyz5rp74DJg', distance: 2, priceLevel: 'high' },
+    // Cleaners
+    { id: 7, name: 'Srinivas', category: 'Cleaning', rating: 4.7, reviews: 203, experience: '7 years', location: 'Vijayawada', price: '₹300 - ₹800', status: 'Available Now', about: 'Professional cleaning service provider for deep cleaning, sanitation, and regular housekeeping.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCZzMe_gR8lQwJrdvK4n7ALH1ymgLnD8u9x1rnfIR40ceZdg4Y6Lo0bAx7bS6R29KgF2FaEN-IJzO9QG45Olmqzo67wZRIX-ZAxlhPhlf0CiSc2WSAR2fRCr1276jv87AOh8nmYVMfNOBv8dymzl6XCgywqrMHA5h_9fQS1c-ZP_rV_Dm0zqWBpI2EuE5MZT-DOPBqSc06aWdXiYeNXFmEbB_8dMrX90WBxCPjf0tnj74jzArS7SVPd9g', distance: 7, priceLevel: 'low' },
+    // AC Repair
+    { id: 8, name: 'Narayana', category: 'AC Repair', rating: 4.9, reviews: 178, experience: '9 years', location: 'Guntur', price: '₹500 - ₹1,600', status: 'Available Now', about: 'Expert AC technician specializing in installation, repair, and maintenance of all AC brands.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuChXiVkIlM9Ap4UlXViCd1juMZFvhwoItdg8SIge0VO1s8e6bfdBLvS_0P2ODuPsa2Xx6XgZGMgD7gem7Js7c0n8Y-HaPBctJqvWqkSAfgMDt3_i7I63gEuPcdrX-30nVqhGh6UPKEqQTc2h9P-pHTtm2G7sQOqSkiMAuA-BFzIjc4FbPwweVZexS3D9vY8jIDXN3rLOrrAsNqYDfp83Xwr96YVt8NGSdYnNxqNpgEnsb-Go53pusCloA', distance: 9, priceLevel: 'medium' },
+    // Painters
+    { id: 9, name: 'Rama', category: 'Painter', rating: 4.5, reviews: 67, experience: '4 years', location: 'Vijayawada', price: '₹350 - ₹900', status: 'Available Now', about: 'Professional painter for interior and exterior painting with premium quality finishes.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBNXAiUGlQ8tsKInPXjjEMJntC5apSfPsTaRsmgLotQaUvQ_8RGKn0VCxdxDWN56AD5eKOJh2lqjtX-3wDrK3tBVXD4ogICfc24X3YYICx5jPQDArgdR3dA3fu8K-uLzSl3Zof-4ESwKkbRF8jTgqWx2e-8zuzWbuAXsAgXAsmiHO7ipfP7IXxyU6iFNFw_B_VEL_BRU3gILd4GeITfAqHVJcWI8S4pJ6U7lU0-cERucGOuhJLVLlO5mA', distance: 4, priceLevel: 'low' },
+    // Gardeners
+    { id: 10, name: 'Surya', category: 'Gardener', rating: 4.6, reviews: 89, experience: '6 years', location: 'Vijayawada', price: '₹300 - ₹700', status: 'Available Now', about: 'Experienced gardener for lawn maintenance, plant care, and professional landscaping.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBa3UaGEUUidQ8LlnyT_JCZKkl_qZHsewfcK2lAqWs_5_kODDKIOQTO8m3AVHNFtfDprQV2rbHj681UScyEle-_hYA8gxwRfFe-01UEzS_27mQkZp66cH330Zry_9HQ1ACeDeoneXN4xybItywxVj1GJ1khmVIDMh0b8DWMqJKtV-kKJKFYJ_E_gIujzE7npm8YiX4y4dDCV6g9IlPqRnzhSVAkzw_ozyXfKMiUHE5mxVYmdNpDvr3yDQ', distance: 5, priceLevel: 'low' },
+    // Mechanics
+    { id: 11, name: 'Krishna', category: 'Mechanic', rating: 4.8, reviews: 145, experience: '11 years', location: 'Guntur', price: '₹500 - ₹1,400', status: 'Busy', about: 'Expert mechanic for vehicle servicing, diagnosis, and complete repair solutions.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC9fHyGsWXBWw6lTYBkZ7VR9jgGmlJmRkhfqByQ7FlzzKnLbl5kFgugZ-V_b49Zhbt9iF9uLpPCjzrvdrj9bwZwvnZ8G2w_L1-xQBcTCutnRblcucxZ7Luj9I1OxCuVaNxcPBwlkU7qoQYa-5EjkY1BvC0nzqF2gF-_hykvgKPPSeeq6RH1ZSqWf1rHH2KecrDcBdBmju25WP0E1bswTIwYfOpEZdGAC8xl9y7GENSDcZc-JIkOBpg2vg', distance: 10, priceLevel: 'medium' },
+    // Welders
+    { id: 12, name: 'Raju', category: 'Welder', rating: 4.4, reviews: 56, experience: '8 years', location: 'Vijayawada', price: '₹400 - ₹1,000', status: 'Available Now', about: 'Professional welder for metal fabrication, structural repairs, and industrial welding.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDAmkHDpBHy5hjRF7Nlz0q2KMjV9qfSKK_GRImAbTNMrzD_shQgb6D3_LG6NsoKOksnwgTb3ZCGyWV8fYELlz0PZaLtCOoPivv4-47pCvQeSqjc5yw8MLuZo7IeigHUQeWo5P5vb3ILO47A8XwBhKM05G3Brqvi3SfyEs-RDzXvVMflJupEtvmwm8C6GIc9iKbg3xVAah4pF4PSqmvEBW1QaCnc1_rk5jYV3TxPxnv4DHRwyBAajrS9_A', distance: 6, priceLevel: 'low' },
+    // Tutors
+    { id: 13, name: 'Lakshmi', category: 'Tutor', rating: 4.9, reviews: 234, experience: '7 years', location: 'Vijayawada', price: '₹400 - ₹1,200', status: 'Available Now', about: 'Expert tutor for academics, music, and professional skills development.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCl-Tp69yZsjQcgmSyk_H0WKV4iAH5tNrsXNXua3xO1eUdN6pOum7zVBONwyvbrLnEmOGvVsDmcK51kAlRiR3l1zWB-mN6RYZ9RpqhHoSGMTJm3ol4NKIbTZvCHeXmtuzNgFIVIDXQjbZsOR3OFfCx-ArW0vE17_VGEwYUWdZT7R8GGtfmQezSz4kb4HZHP9ImBgvpetrqTgkBX3oMyYwdcMMY5SXmazkPLmEMC4Yjz22zcyz5rp74DJg', distance: 3, priceLevel: 'medium' },
+    // Tailors
+    { id: 14, name: 'Srinivas', category: 'Tailor', rating: 4.5, reviews: 78, experience: '12 years', location: 'Vijayawada', price: '₹250 - ₹800', status: 'Available Now', about: 'Professional tailor for stitching, alterations, and custom garment creation.', photo: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCZzMe_gR8lQwJrdvK4n7ALH1ymgLnD8u9x1rnfIR40ceZdg4Y6Lo0bAx7bS6R29KgF2FaEN-IJzO9QG45Olmqzo67wZRIX-ZAxlhPhlf0CiSc2WSAR2fRCr1276jv87AOh8nmYVMfNOBv8dymzl6XCgywqrMHA5h_9fQS1c-ZP_rV_Dm0zqWBpI2EuE5MZT-DOPBqSc06aWdXiYeNXFmEbB_8dMrX90WBxCPjf0tnj74jzArS7SVPd9g', distance: 4, priceLevel: 'low' },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let isLoggedIn = false;
+let currentUser = null;
+let currentLocation = 'Vijayawada';
+let currentCategory = 'All Providers';
+let activeFilters = { rating: false, price: false, distance: false };
+let pageHistory = ['login'];
+let currentPage = 'login';
+let selectedProviderId = null;
+
+// ============================================================
+// LOCATION
+// ============================================================
+function getUserLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                showToast('📍 Location detected: ' + currentLocation, 'success');
+            },
+            function(error) {
+                console.log('Location permission denied, using default');
+            }
+        );
+    }
+}
+
+function changeLocation() {
+    if (!isLoggedIn) return;
+    const newLocation = prompt('Enter your city/location:', currentLocation);
+    if (newLocation && newLocation.trim()) {
+        currentLocation = newLocation.trim();
+        document.getElementById('current-location').textContent = currentLocation;
+        document.getElementById('home-location').textContent = currentLocation;
+        document.getElementById('provider-location-display').textContent = currentLocation;
+        renderProviders(currentCategory);
+        showToast('📍 Location changed to ' + currentLocation, 'success');
+    }
+}
+
+// ============================================================
+// PAGE NAVIGATION - With Auth Check
+// ============================================================
+function showPage(page) {
+    if (page !== 'login' && !isLoggedIn) {
+        showToast('Please login first to access this page', 'error');
+        return;
+    }
+
+    const pages = ['home', 'services', 'providers', 'bookings', 'login'];
+
+    pages.forEach(name => {
+        const el = document.getElementById('page-' + name);
+        if (el) el.classList.toggle('active', name === page);
+    });
+
+    // Show/hide location badge
+    const locationBadge = document.getElementById('location-badge');
+    if (locationBadge) {
+        locationBadge.classList.toggle('visible', isLoggedIn && page !== 'login');
+    }
+
+    // Show/hide bottom nav
+    const bottomNav = document.getElementById('bottom-nav');
+    if (bottomNav) {
+        bottomNav.style.display = (page === 'login' || !isLoggedIn) ? 'none' : 'flex';
+    }
+
+    // Update history
+    if (page !== currentPage && page !== 'login') {
+        pageHistory.push(page);
+    } else if (page === 'login') {
+        pageHistory = ['login'];
+    }
+    currentPage = page;
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    history.replaceState(null, '', '#' + page);
+    
+    if (page === 'providers') {
+        renderProviders(currentCategory);
+    }
+}
+
+function goBack() {
+    if (pageHistory.length > 1) {
+        pageHistory.pop();
+        const prev = pageHistory[pageHistory.length - 1];
+        showPage(prev);
+    } else {
+        showPage('home');
+    }
+}
+
+// ============================================================
+// AUTH - Login / Logout
+// ============================================================
+function handleLogin(e) {
+    e.preventDefault();
+    const identity = document.getElementById('identity').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    if (!identity || !password) {
+        showToast('Please fill in all fields', 'error');
+        return;
+    }
+
+    if (password.length < 6) {
+        showToast('Password must be at least 6 characters', 'error');
+        return;
+    }
+
+    isLoggedIn = true;
+    currentUser = identity;
+    showToast('✅ Login successful! Welcome back!', 'success');
+    
+    pageHistory = ['home'];
+    currentPage = 'home';
+    
+    setTimeout(() => {
+        showPage('home');
+        renderProviders('All Providers');
+        getUserLocation();
+    }, 500);
+}
+
+function handleLogout() {
+    if (!isLoggedIn) return;
+    isLoggedIn = false;
+    currentUser = null;
+    showToast('👋 Logged out successfully', 'success');
+    pageHistory = ['login'];
+    currentPage = 'login';
+    showPage('login');
+}
+
+function togglePassword() {
+    const input = document.getElementById('password');
+    const icon = input.parentElement.querySelector('.material-symbols-outlined');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+    } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+    }
+}
+
+function forgotPassword() {
+    if (!isLoggedIn) {
+        showToast('Please login to reset password', 'error');
+        return;
+    }
+    showToast('Password reset link sent to your email', 'success');
+}
+
+function socialLogin(provider) {
+    showToast('Connecting with ' + provider.charAt(0).toUpperCase() + provider.slice(1) + '...', 'success');
+    setTimeout(() => {
+        isLoggedIn = true;
+        currentUser = 'social_user';
+        pageHistory = ['home'];
+        currentPage = 'home';
+        showPage('home');
+        renderProviders('All Providers');
+        getUserLocation();
+    }, 800);
+}
+
+function showSignUp() {
+    showToast('📝 Sign up form will be available soon!', 'success');
+}
+
+function switchLoginTab(role) {
+    const indicator = document.getElementById('tab-indicator');
+    const userTab = document.getElementById('tab-user');
+    const providerTab = document.getElementById('tab-provider');
+    const title = document.getElementById('login-title');
+
+    if (role === 'user') {
+        indicator.style.transform = 'translateX(0)';
+        userTab.classList.add('text-primary');
+        userTab.classList.remove('text-on-surface-variant');
+        providerTab.classList.add('text-on-surface-variant');
+        providerTab.classList.remove('text-primary');
+        title.innerText = 'Welcome Back';
+    } else {
+        indicator.style.transform = 'translateX(calc(100% + 8px))';
+        providerTab.classList.add('text-primary');
+        providerTab.classList.remove('text-on-surface-variant');
+        userTab.classList.add('text-on-surface-variant');
+        userTab.classList.remove('text-primary');
+        title.innerText = 'Partner Portal';
+    }
+}
+
+// ============================================================
+// RENDER PROVIDERS
+// ============================================================
+function renderProviders(category) {
+    const grid = document.getElementById('providers-grid');
+    const countEl = document.getElementById('provider-count');
+    const titleEl = document.getElementById('provider-page-title');
+    const categoryEl = document.getElementById('provider-category-title');
+    
+    let filtered = allProviders;
+    
+    if (category && category !== 'All Providers') {
+        filtered = filtered.filter(p => p.category === category);
+        categoryEl.textContent = category;
+        titleEl.textContent = 'Top Rated ' + category + 's';
+    } else {
+        categoryEl.textContent = 'All Providers';
+        titleEl.textContent = 'Top Rated Professionals';
+    }
+    
+    filtered = filtered.filter(p => p.location === currentLocation || p.location === 'Vijayawada');
+    
+    if (activeFilters.rating) {
+        filtered = filtered.filter(p => p.rating >= 4.5);
+    }
+    if (activeFilters.price) {
+        filtered = filtered.filter(p => p.priceLevel === 'medium');
+    }
+    if (activeFilters.distance) {
+        filtered = filtered.filter(p => p.distance <= 10);
+    }
+    
+    filtered.sort((a, b) => b.rating - a.rating);
+    
+    countEl.textContent = filtered.length;
+    
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <div class="col-span-full flex flex-col items-center justify-center py-16">
+                <span class="material-symbols-outlined text-6xl text-outline">search_off</span>
+                <h4 class="font-headline-md text-headline-md text-on-surface mt-4">No providers found</h4>
+                <p class="text-on-surface-variant">Try adjusting your filters or location</p>
+                <button onclick="clearFilters(); changeLocation();" class="mt-4 px-6 py-2 bg-primary text-on-primary rounded-lg">Reset</button>
+            </div>
+        `;
+        return;
+    }
+    
+    const topProviders = filtered.slice(0, 5);
+    const restProviders = filtered.slice(5);
+    
+    let html = '';
+    
+    topProviders.forEach(p => {
+        html += `
+            <div class="provider-card bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0px_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300 overflow-hidden flex flex-col border border-outline-variant/30 group" data-id="${p.id}" data-rating="${p.rating}" data-price="${p.priceLevel}" data-distance="${p.distance}">
+                <div class="relative aspect-square w-full overflow-hidden">
+                    <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="${p.photo}" alt="${p.name}">
+                    <div class="absolute top-4 right-4 bg-surface/90 backdrop-blur-md px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                        <span class="w-2 h-2 rounded-full ${p.status.includes('Available') ? 'bg-green-500 animate-pulse' : 'bg-amber-500'}"></span>
+                        <span class="text-[12px] font-bold text-on-surface uppercase tracking-wider">${p.status}</span>
+                    </div>
+                </div>
+                <div class="p-6 flex flex-col flex-grow">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="font-headline-md text-headline-md text-on-surface">${p.name}</h3>
+                            <div class="flex items-center gap-1 text-secondary-container">
+                                <span class="material-symbols-outlined fill text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                                <span class="text-on-surface font-label-md text-label-md">${p.rating}</span>
+                                <span class="text-on-surface-variant font-label-sm text-label-sm">(${p.reviews} reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 mt-2 mb-6">
+                        <div class="flex items-center gap-1 text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[20px]">work_history</span>
+                            <span class="font-body-sm text-body-sm">${p.experience}</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[20px]">location_on</span>
+                            <span class="font-body-sm text-body-sm">${p.location}</span>
+                        </div>
+                    </div>
+                    <div class="mt-auto flex gap-3">
+                        <button onclick="openBookingWithProvider('${p.name}')" class="flex-1 bg-primary text-on-primary py-3 rounded-lg font-label-md text-label-md hover:bg-primary-container transition-colors active:scale-95">Book Now</button>
+                        <button onclick="viewProviderDetail(${p.id})" class="px-3 border border-outline-variant rounded-lg hover:bg-surface-variant transition-colors active:scale-95">
+                            <span class="material-symbols-outlined text-primary">person</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    restProviders.forEach(p => {
+        html += `
+            <div class="provider-card bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col border border-outline-variant/30 p-6" data-id="${p.id}" data-rating="${p.rating}" data-price="${p.priceLevel}" data-distance="${p.distance}">
+                <div class="flex items-center gap-4 mb-3">
+                    <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl">
+                        ${p.name.charAt(0)}
+                    </div>
+                    <div>
+                        <h4 class="font-headline-md text-headline-md text-on-surface">${p.name}</h4>
+                        <div class="flex items-center gap-2 text-sm text-on-surface-variant">
+                            <span>${p.category}</span>
+                            <span>•</span>
+                            <span>⭐ ${p.rating}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs text-on-surface-variant">
+                    <span class="px-2 py-1 bg-surface-container-low rounded-full">${p.experience}</span>
+                    <span class="px-2 py-1 bg-surface-container-low rounded-full">${p.price}</span>
+                    <span class="px-2 py-1 bg-surface-container-low rounded-full">${p.location}</span>
+                </div>
+                <div class="mt-3 flex gap-2">
+                    <button onclick="openBookingWithProvider('${p.name}')" class="flex-1 py-2 bg-primary text-on-primary text-sm rounded-lg hover:bg-primary-container transition-colors active:scale-95">Book</button>
+                    <button onclick="viewProviderDetail(${p.id})" class="px-3 py-2 border border-outline-variant rounded-lg hover:bg-surface-variant transition-colors active:scale-95 text-sm">Profile</button>
+                </div>
+            </div>
+        `;
+    });
+    
+    grid.innerHTML = html;
+}
+
+// ============================================================
+// PROVIDER DETAIL
+// ============================================================
+function viewProviderDetail(id) {
+    if (!isLoggedIn) {
+        showToast('Please login to view provider details', 'error');
+        return;
+    }
+    const provider = allProviders.find(p => p.id === id);
+    if (!provider) return;
+    
+    selectedProviderId = id;
+    
+    document.getElementById('provider-detail-name').textContent = provider.name;
+    document.getElementById('provider-detail-fullname').textContent = provider.name;
+    document.getElementById('provider-detail-photo').src = provider.photo;
+    document.getElementById('provider-detail-category').textContent = provider.category;
+    document.getElementById('provider-detail-rating').textContent = provider.rating;
+    document.getElementById('provider-detail-reviews').textContent = `(${provider.reviews} reviews)`;
+    document.getElementById('provider-detail-experience').textContent = provider.experience;
+    document.getElementById('provider-detail-location').textContent = provider.location;
+    document.getElementById('provider-detail-price').textContent = provider.price;
+    document.getElementById('provider-detail-status').textContent = provider.status;
+    document.getElementById('provider-detail-status').className = `font-label-md text-label-md ${provider.status.includes('Available') ? 'text-green-500' : 'text-amber-500'}`;
+    document.getElementById('provider-detail-about').textContent = provider.about;
+    
+    document.getElementById('provider-detail-modal').classList.add('open');
+}
+
+function closeProviderDetail() {
+    document.getElementById('provider-detail-modal').classList.remove('open');
+}
+
+// ============================================================
+// BOOK FROM PROFILE - FIXED: This now works properly
+// ============================================================
+function bookFromProfile() {
+    if (!isLoggedIn) {
+        showToast('Please login to book a service', 'error');
+        return;
+    }
+    
+    const provider = allProviders.find(p => p.id === selectedProviderId);
+    if (!provider) {
+        showToast('Provider not found', 'error');
+        return;
+    }
+    
+    // Close the profile modal
+    closeProviderDetail();
+    
+    // Set the provider in the booking form
+    const select = document.getElementById('booking-provider');
+    for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === provider.name) {
+            select.selectedIndex = i;
+            break;
+        }
+    }
+    
+    // Set the service category
+    const serviceSelect = document.getElementById('booking-service');
+    for (let i = 0; i < serviceSelect.options.length; i++) {
+        if (serviceSelect.options[i].value === provider.category) {
+            serviceSelect.selectedIndex = i;
+            break;
+        }
+    }
+    
+    // Open booking modal
+    setTimeout(() => {
+        openBookingModal();
+        showToast('📝 Booking ' + provider.name + ' for ' + provider.category, 'success');
+    }, 300);
+}
+
+// ============================================================
+// SHOW PROVIDERS FOR SERVICE
+// ============================================================
+function showProvidersForService(category) {
+    if (!isLoggedIn) {
+        showToast('Please login to view providers', 'error');
+        return;
+    }
+    currentCategory = category;
+    showPage('providers');
+    renderProviders(category);
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function applyFilter(type) {
+    if (!isLoggedIn) return;
+    const btn = document.getElementById('filter-' + type);
+    
+    if (activeFilters[type]) {
+        activeFilters[type] = false;
+        btn.classList.remove('bg-primary-container/10', 'border-primary');
+    } else {
+        activeFilters[type] = true;
+        btn.classList.add('bg-primary-container/10', 'border-primary');
+    }
+    renderProviders(currentCategory);
+}
+
+function clearFilters() {
+    if (!isLoggedIn) return;
+    ['rating', 'price', 'distance'].forEach(type => {
+        activeFilters[type] = false;
+        const btn = document.getElementById('filter-' + type);
+        if (btn) {
+            btn.classList.remove('bg-primary-container/10', 'border-primary');
+        }
+    });
+    renderProviders(currentCategory);
+    showToast('Filters cleared', 'success');
+}
+
+// ============================================================
+// BOOKING
+// ============================================================
+function openBookingModal() {
+    if (!isLoggedIn) {
+        showToast('Please login to book a service', 'error');
+        return;
+    }
+    document.getElementById('booking-modal').classList.add('open');
+}
+
+function closeModal() {
+    document.getElementById('booking-modal').classList.remove('open');
+}
+
+function openBookingWithService(service) {
+    if (!isLoggedIn) {
+        showToast('Please login to book a service', 'error');
+        return;
+    }
+    const select = document.getElementById('booking-service');
+    for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === service) {
+            select.selectedIndex = i;
+            break;
+        }
+    }
+    openBookingModal();
+}
+
+function openBookingWithProvider(provider) {
+    if (!isLoggedIn) {
+        showToast('Please login to book a service', 'error');
+        return;
+    }
+    const select = document.getElementById('booking-provider');
+    for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === provider) {
+            select.selectedIndex = i;
+            break;
+        }
+    }
+    openBookingModal();
+}
+
+function handleBooking(e) {
+    e.preventDefault();
+    if (!isLoggedIn) {
+        showToast('Please login to confirm booking', 'error');
+        return;
+    }
+    const service = document.getElementById('booking-service').value;
+    const provider = document.getElementById('booking-provider').value;
+    const date = document.getElementById('booking-date').value;
+    const time = document.getElementById('booking-time').value;
+
+    if (!date || !time) {
+        showToast('Please select date and time', 'error');
+        return;
+    }
+
+    const hour = parseInt(time.split(':')[0]);
+    if (hour < 10 || hour >= 20) {
+        showToast('⏰ Services available only between 10:00 AM and 8:00 PM', 'error');
+        return;
+    }
+
+    showToast('✅ Booking confirmed with ' + provider + ' for ' + service + ' on ' + date + ' at ' + time, 'success');
+    closeModal();
+    
+    setTimeout(() => {
+        showPage('bookings');
+    }, 500);
+}
+
+// ============================================================
+// BOOKING TABS
+// ============================================================
+function switchTab(type) {
+    if (!isLoggedIn) return;
+    const tabs = ['upcoming', 'completed', 'cancelled'];
+    const upcomingView = document.getElementById('upcoming-view');
+    const emptyView = document.getElementById('empty-view');
+
+    tabs.forEach(tab => {
+        const el = document.getElementById(`tab-${tab}`);
+        if (tab === type) {
+            el.classList.add('active-tab', 'text-primary');
+            el.classList.remove('text-on-surface-variant');
+        } else {
+            el.classList.remove('active-tab', 'text-primary');
+            el.classList.add('text-on-surface-variant');
+        }
+    });
+
+    if (type === 'upcoming') {
+        upcomingView.classList.remove('hidden');
+        upcomingView.classList.add('grid');
+        emptyView.classList.add('hidden');
+    } else {
+        upcomingView.classList.add('hidden');
+        upcomingView.classList.remove('grid');
+        emptyView.classList.remove('hidden');
+        showToast('No ' + type + ' bookings found', 'success');
+    }
+}
+
+function viewBookingDetails(id) {
+    if (!isLoggedIn) return;
+    showToast('📋 Viewing booking details', 'success');
+}
+
+function cancelBooking(id) {
+    if (!isLoggedIn) {
+        showToast('Please login to cancel booking', 'error');
+        return;
+    }
+    if (confirm('Are you sure you want to cancel this booking?')) {
+        const el = document.getElementById(id);
+        el.style.opacity = '0.3';
+        el.style.pointerEvents = 'none';
+        showToast('❌ Booking cancelled', 'success');
+    }
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast ' + type;
+    toast.classList.add('show');
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+// ============================================================
+// SERVICE SEARCH
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    getUserLocation();
+    renderProviders('All Providers');
+    
+    const searchInput = document.getElementById('service-search');
+    const serviceCards = document.querySelectorAll('#page-services .service-card');
+    const serviceContainer = document.getElementById('services-container');
+    const noResults = document.getElementById('no-results');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase().trim();
+            let visible = 0;
+
+            serviceCards.forEach(card => {
+                const category = (card.getAttribute('data-category') || '').toLowerCase();
+                const text = card.textContent.toLowerCase();
+                const match = !query || category.includes(query) || text.includes(query);
+                card.classList.toggle('hidden', !match);
+                if (match) visible++;
+            });
+
+            if (serviceContainer) {
+                serviceContainer.classList.toggle('hidden', visible === 0);
+            }
+            if (noResults) {
+                noResults.classList.toggle('show', visible === 0);
+            }
+        });
+    }
+
+    // Login page is default
+    const pages = ['home', 'services', 'providers', 'bookings', 'login'];
+    pages.forEach(name => {
+        const el = document.getElementById('page-' + name);
+        if (el) {
+            el.classList.toggle('active', name === 'login');
+        }
+    });
+    
+    // Hide bottom nav on login
+    const bottomNav = document.getElementById('bottom-nav');
+    if (bottomNav) bottomNav.style.display = 'none';
+    
+    // Hide location badge on login
+    const locationBadge = document.getElementById('location-badge');
+    if (locationBadge) locationBadge.classList.remove('visible');
+});
+
+function pagesafe(value) {
+    return ['home','services','providers','bookings','login'].includes(value);
+}
+
+window.addEventListener('hashchange', function() {
+    const hash = location.hash.replace('#', '');
+    if (pagesafe(hash)) {
+        showPage(hash);
+        if (hash === 'providers') renderProviders(currentCategory);
+    }
+});
+
+// Close modal on overlay click
+document.addEventListener('click', function(e) {
+    const modal = document.getElementById('booking-modal');
+    if (e.target === modal) {
+        closeModal();
+    }
+    const detailModal = document.getElementById('provider-detail-modal');
+    if (e.target === detailModal) {
+        closeProviderDetail();
+    }
+});
+
+// Booking time validation
+document.addEventListener('DOMContentLoaded', function() {
+    const timeInput = document.getElementById('booking-time');
+    if (timeInput) {
+        timeInput.setAttribute('min', '10:00');
+        timeInput.setAttribute('max', '20:00');
+    }
+});
+</script>
+</body>
+</html>
